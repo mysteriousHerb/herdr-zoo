@@ -142,6 +142,15 @@ async function prsFor(list) {
   return out;
 }
 
+// A bind mount's source as this computer sees it. Rancher Desktop (dockerd in WSL) reports
+// Windows folders as WSL paths, "/mnt/c/Users/…" (seen 2026-12-01), and Docker Desktop's
+// can be "/run/desktop/mnt/host/c/…" or "/host_mnt/c/…"; git runs on Windows, so map them back.
+function hostPath(p) {
+  if (!WIN) return p;
+  const m = /^(?:\/run\/desktop\/mnt\/host|\/host_mnt|\/mnt)\/([a-z])(\/.*)?$/i.exec(String(p));
+  return m ? `${m[1].toUpperCase()}:${(m[2] ?? "\\").replace(/\//g, "\\")}` : p;
+}
+
 // Running dev containers: [{ id, name, local (the folder it was opened on), root (what its
 // /workspace is on this computer: the bind mount with the shortest /workspace… target),
 // created (ms), config (its devcontainer.json on this computer, "" if unknown) }].
@@ -156,7 +165,7 @@ async function devContainers() {
     const [id, name, local, created, config, mounts] = line.trim().split("|");
     const work = (mounts ?? "").split(";").filter(Boolean).map((m) => m.split(">"))
       .filter(([to]) => /^\/workspaces?(\/|$)/.test(to)).sort((a, b) => a[0].length - b[0].length)[0];
-    return { id, name: name.replace(/^\//, ""), local: resolvePath(local), root: resolvePath(work?.[1] ?? local),
+    return { id, name: name.replace(/^\//, ""), local: resolvePath(local), root: resolvePath(hostPath(work?.[1] ?? local)),
       created: Date.parse(created) || 0, config: config && config !== "<no value>" ? resolvePath(config) : "" };
   });
 }
