@@ -14,7 +14,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 PACKS = REPO / "mods" / "zoo" / "packs"
-ORDER = ["cube-pets", "blocky", "mini"]
+ORDER = ["flat-pets", "cube-pets", "blocky", "mini"]
 
 def write_catalog():
     packs = {}

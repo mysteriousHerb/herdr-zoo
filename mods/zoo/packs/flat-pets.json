@@ -1,0 +1,168 @@
+{
+ "id": "flat-pets",
+ "name": "Flat Pets",
+ "credit": "Flat Pets, drawn for herdr-zoo (MIT)",
+ "files": {
+  "work": "mods/zoo/packs/flat-pets/{id}/work-1.gif",
+  "blocked": "mods/zoo/packs/flat-pets/{id}/blocked-1.gif",
+  "done": "mods/zoo/packs/flat-pets/{id}/done-1.gif",
+  "idle": "mods/zoo/packs/flat-pets/{id}/idle-1.gif"
+ },
+ "bob": false,
+ "sprites": [
+  {
+   "id": "clauddy",
+   "name": "Clauddy",
+   "w": 56,
+   "h": 56,
+   "tile": "grass"
+  },
+  {
+   "id": "cubby",
+   "name": "Cubby",
+   "w": 56,
+   "h": 56,
+   "tile": "grass"
+  },
+  {
+   "id": "moss",
+   "name": "Moss",
+   "w": 56,
+   "h": 56,
+   "tile": "water"
+  },
+  {
+   "id": "bear",
+   "name": "Bear",
+   "w": 56,
+   "h": 56,
+   "tile": "grass"
+  },
+  {
+   "id": "frog",
+   "name": "Frog",
+   "w": 56,
+   "h": 56,
+   "tile": "water"
+  },
+  {
+   "id": "fox",
+   "name": "Fox",
+   "w": 56,
+   "h": 56,
+   "tile": "grass"
+  },
+  {
+   "id": "cat",
+   "name": "Cat",
+   "w": 56,
+   "h": 56,
+   "tile": "grass"
+  },
+  {
+   "id": "bunny",
+   "name": "Bunny",
+   "w": 56,
+   "h": 56,
+   "tile": "grass"
+  },
+  {
+   "id": "panda",
+   "name": "Panda",
+   "w": 56,
+   "h": 56,
+   "tile": "grass"
+  },
+  {
+   "id": "pig",
+   "name": "Pig",
+   "w": 56,
+   "h": 56,
+   "tile": "grass"
+  },
+  {
+   "id": "owl",
+   "name": "Owl",
+   "w": 56,
+   "h": 56,
+   "tile": "sky"
+  },
+  {
+   "id": "penguin",
+   "name": "Penguin",
+   "w": 56,
+   "h": 56,
+   "tile": "water"
+  },
+  {
+   "id": "chick",
+   "name": "Chick",
+   "w": 56,
+   "h": 56,
+   "tile": "grass"
+  },
+  {
+   "id": "koala",
+   "name": "Koala",
+   "w": 56,
+   "h": 56,
+   "tile": "sky"
+  },
+  {
+   "id": "mouse",
+   "name": "Mouse",
+   "w": 56,
+   "h": 56,
+   "tile": "grass"
+  },
+  {
+   "id": "raccoon",
+   "name": "Raccoon",
+   "w": 56,
+   "h": 56,
+   "tile": "grass"
+  },
+  {
+   "id": "dog",
+   "name": "Dog",
+   "w": 56,
+   "h": 56,
+   "tile": "grass"
+  },
+  {
+   "id": "robo",
+   "name": "Robo",
+   "w": 56,
+   "h": 56,
+   "tile": "sky"
+  },
+  {
+   "id": "ghost",
+   "name": "Ghost",
+   "w": 56,
+   "h": 56,
+   "tile": "sky"
+  },
+  {
+   "id": "dino",
+   "name": "Dino",
+   "w": 56,
+   "h": 56,
+   "tile": "grass"
+  },
+  {
+   "id": "alien",
+   "name": "Alien",
+   "w": 56,
+   "h": 56,
+   "tile": "sky"
+  },
+  {
+   "id": "lion",
+   "name": "Lion",
+   "w": 56,
+   "h": 56,
+   "tile": "grass"
+  }
+ ]
+}
