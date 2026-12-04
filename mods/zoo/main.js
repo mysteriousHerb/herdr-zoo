@@ -106,6 +106,16 @@ function assign(list) {
   return next ?? map;
 }
 
+// The Characters popup's pick (2026-12-04, the user's ask: choose the look from the agents list):
+// every agent moves to pack `id` and new agents get it too. Agents keep nothing from other packs;
+// assign() hands out fresh ones, distinct while the pack has enough.
+function usePack(id) {
+  setShared(NEW, [id]);
+  const map = Object.fromEntries(Object.entries(shared(SPRITES) ?? {}).filter(([, k]) => BY.get(k)?.pack.id === id));
+  setShared(SPRITES, map);
+  assign(agents());
+}
+
 // Gives `address` sprite `key`; an agent that had it gets the old one in exchange.
 function pick(address, key) {
   const map = { ...(shared(SPRITES) ?? {}) };
@@ -201,7 +211,10 @@ function viewSwitch(t, here) {
 export default class Zoo extends View {
   init(_props, cx) {
     if (props()?.pick || props()?.menu) return;
-    if (props()?.sounds) {
+    // One dialog, two tabs (2026-12-04, the user's ask: the agents list's ♪ merged into its
+    // Characters button): props {packs} opens it on Characters, {sounds} on Sounds.
+    if (props()?.packs || props()?.sounds) {
+      this.view = props()?.sounds ? "sounds" : "packs";
       this.files = [];
       // A volume slider per sound: the % follows the drag (a redraw only when it changes), letting
       // go saves it and plays it. Every level of the chosen sounds is made now, so that's instant.
@@ -317,7 +330,7 @@ export default class Zoo extends View {
       .p(14)
       .gap(12)
       .text_size(13)
-      .child(div().px(8).font_semibold().text_color(t.foreground).child("Zoo sounds"))
+      .child(h_flex().px(2).child(this.dialogTabs(t)))
       .child(v_flex().id("zoo-sound-list").flex_1().min_h(0).overflow_y_scrollbar()
         .child(h_flex().items_start().gap(14).children(EVENTS.map(column))))
       .child(div().px(8).text_size(11).text_color(t.dim)
@@ -522,11 +535,69 @@ export default class Zoo extends View {
       .child(div().px(16).pb(10).flex_none().text_size(11).text_color(t.dim).child(pack.credit));
   }
 
+  // The two tabs at the top of the Characters / Sounds dialog.
+  dialogTabs(t) {
+    const tab = (id, label) => div()
+      .id(`zoo-tab-${id}`)
+      .px(10)
+      .py(5)
+      .rounded(7)
+      .font_semibold()
+      .text_color(this.view === id ? t.foreground : t.muted)
+      .when(this.view === id, (el) => el.bg(t.selected))
+      .when(this.view !== id, (el) => el.cursor_pointer().hover((st) => st.bg(t.hover).text_color(t.foreground))
+        .on_click((_e, cx) => { this.view = id; cx.notify(); }))
+      .child(label);
+    return h_flex().gap(4).child(tab("packs", "Characters")).child(tab("sounds", "Sounds"));
+  }
+
+  // The Characters popup (props {packs}, opened from the agents list's header): a row per pack with
+  // a few of its characters; clicking one puts every agent in that pack (usePack).
+  packsDialog(t) {
+    const { overlay } = props();
+    const on = packsOn();
+    const current = on.length === 1 ? on[0] : null;
+    const row = (p) => {
+      const here = p.id === current;
+      return h_flex()
+        .id(`packs-${p.id}`)
+        .px(12)
+        .py(10)
+        .gap(12)
+        .items_center()
+        .rounded(10)
+        .border(1)
+        .border_color(here ? t.accent : t.border)
+        .when(here, (el) => el.bg(t.selected))
+        .hover((st) => st.bg(t.hover))
+        .cursor_pointer()
+        .on_click(() => { if (!here) usePack(p.id); closeOverlay(overlay); })
+        .child(v_flex().flex_1().min_w(0).gap(2)
+          .child(h_flex().gap(8).items_center()
+            .child(div().font_semibold().text_color(t.foreground).child(p.name))
+            .when(here, (el) => el.child(div().text_size(11).text_color(t.accent).child("in use"))))
+          .child(div().text_size(11).text_color(t.dim).truncate().child(`${p.sprites.length} characters · ${p.credit}`)))
+        .child(h_flex().flex_none().gap(2).items_end()
+          .children(p.sprites.slice(0, 5).map((s) => h_flex().w(34).h(36).items_end().justify_center().child(sprite(`${p.id}/${s.id}`, 32, "done", 34)))));
+    };
+    return v_flex()
+      .size_full()
+      .bg(t.popover)
+      .text_size(13)
+      .child(v_flex().px(16).pt(14).pb(10).flex_none().gap(8)
+        .child(h_flex().ml(-6).child(this.dialogTabs(t)))
+        .child(div().px(2).text_size(12).text_color(t.dim).child(current ? "Every agent is drawn from one pack. Pick another to change them all."
+          : `Agents come from ${on.length} packs now. Pick one to put every agent in it.`)))
+      .child(v_flex().flex_1().min_h(0).px(12).gap(8).children(PACKS.map(row)))
+      .child(div().px(16).py(10).flex_none().text_size(11).text_color(t.dim)
+        .child("One agent only: right-click it, then Change character…"));
+  }
+
   render(cx) {
     const t = theme();
+    if (props()?.packs || props()?.sounds) return this.view === "sounds" ? this.soundsDialog(t) : this.packsDialog(t);
     if (props()?.pick) return this.picker(t);
     if (props()?.menu) return this.menu(t);
-    if (props()?.sounds) return this.soundsDialog(t);
     // Needs you, done, working, idle; the most recently changed first within each.
     const list = [...agents()].sort((x, y) => RANK[y.status] - RANK[x.status] || y.seq - x.seq);
     const map = assign(list);

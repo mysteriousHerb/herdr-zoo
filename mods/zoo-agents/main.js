@@ -639,20 +639,20 @@ export default class Agents extends View {
                   .tooltip(`Sort agents: ${sort.label}`)
                   .child(svg(`mods/workspace-chrome/${sort.icon}.svg`).size(14)),
               )
-              // The zoo's sounds dialog, the same ♪ as in the zoo's header.
+              // The zoo's Characters / Sounds dialog: which pack the agents' characters come from, and
+              // the sounds (the ♪ that sat beside it was merged in, 2026-12-04).
               .child(
                 div()
-                  .id("ag-sounds")
-                  .px(8)
+                  .id("ag-chars")
+                  .px(6)
                   .py(4)
                   .rounded(6)
-                  .text_size(14)
                   .text_color(t.dim)
                   .cursor_pointer()
                   .hover((s) => s.bg(t.hover).text_color(t.foreground))
-                  .tooltip("Sounds")
-                  .on_click(() => openOverlay({ mod: "zoo", kind: "dialog", width: 560, height: 640, props: { sounds: true } }))
-                  .child("♪"),
+                  .tooltip("Characters and sounds")
+                  .on_click(() => openOverlay({ mod: "zoo", kind: "dialog", width: 560, height: 640, props: { packs: true } }))
+                  .child(svg("mods/zoo-agents/pets.svg").size(15)),
               )),
         ),
       )
