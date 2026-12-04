@@ -27,13 +27,36 @@ function save(name, data) {
   }
 }
 
+// Every local Claude writes the file, and they don't agree: a fresh session's payload can lack
+// `five_hour`, and an older one can carry a lower % for the same window (seen 2026-12-04: one said
+// wk 4% with no 5h, another a second later 5h 22% · wk 10%, same `resets_at`). So merge with what
+// is saved: a window the payload lacks stays until it resets, and within one window (same
+// `resets_at`) the higher % wins, as usage only grows until the reset.
+function mergeLimits(next) {
+  let old = {};
+  try { old = JSON.parse(fs.readFileSync(path.join(dir, "usage.json"), "utf8")).rate_limits ?? {}; } catch {}
+  const now = Date.now() / 1000;
+  const out = { ...next };
+  for (const [key, was] of Object.entries(old)) {
+    const cur = next[key];
+    if (!was || typeof was !== "object") continue;
+    if (!cur) {
+      if (typeof was.resets_at === "number" && was.resets_at > now) out[key] = was;
+    } else if (was.resets_at === cur.resets_at && typeof was.used_percentage === "number"
+      && typeof cur.used_percentage === "number" && was.used_percentage > cur.used_percentage) {
+      out[key] = { ...cur, used_percentage: was.used_percentage };
+    }
+  }
+  return out;
+}
+
 const chunks = [];
 process.stdin.on("data", (c) => chunks.push(c));
 process.stdin.on("end", () => {
   const input = Buffer.concat(chunks);
   try {
     const p = JSON.parse(input.toString("utf8"));
-    if (p.rate_limits) save("usage.json", { at: Date.now(), rate_limits: p.rate_limits, model: p.model?.display_name ?? null, version: p.version ?? null });
+    if (p.rate_limits) save("usage.json", { at: Date.now(), rate_limits: mergeLimits(p.rate_limits), model: p.model?.display_name ?? null, version: p.version ?? null });
     // How big each model's context window is, for the chat's context item (claude-chat): the
     // transcript it reads has the tokens used, not the window. windows.json = { "<model id>": tokens },
     // under the id as given and without a "[1m]"-style suffix (the transcript names models without).
